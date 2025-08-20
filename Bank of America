@@ -1,0 +1,150 @@
+import React, { useState } from "react";
+
+interface Account {
+  name: string;
+  type: string;
+  balance: string;
+}
+
+interface Transaction {
+  date: string;
+  payee: string;
+  amount: string;
+  status: string;
+}
+
+export default function OnlineBankingDashboard() {
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [showReceipt, setShowReceipt] = useState(false);
+  const [selectedTransaction, setSelectedTransaction] = useState<Transaction | null>(null);
+
+  const accounts: Account[] = [
+    { name: "ELON", type: "Checking", balance: "$3,728,917.01" },
+    { name: "ELON", type: "Savings", balance: "$1,200,500.50" },
+    { name: "ELON", type: "Credit Card", balance: "$-12,500.00" },
+  ];
+
+  const transactions: Transaction[] = [
+    { date: "2025-08-20", payee: "Joyce", amount: "$9,200.00", status: "Pending Approval" },
+    { date: "2025-08-19", payee: "Tesla", amount: "$150,000.00", status: "Completed" },
+    { date: "2025-08-18", payee: "SpaceX", amount: "$500,000.00", status: "Completed" },
+    { date: "2025-08-17", payee: "Amazon", amount: "$12,000.00", status: "Completed" },
+  ];
+
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoggedIn(true);
+  };
+
+  const openReceipt = (txn: Transaction) => {
+    setSelectedTransaction(txn);
+    setShowReceipt(true);
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-100 font-sans">
+      {/* Header */}
+      <header className="bg-red-600 text-white p-4 shadow-md flex justify-between items-center">
+        <h1 className="text-xl font-bold">Bank of America (Demo)</h1>
+        {loggedIn && <span className="text-sm">Welcome, ELON</span>}
+      </header>
+
+      <main className="p-6 max-w-4xl mx-auto space-y-6">
+        {!loggedIn ? (
+          <form onSubmit={handleLogin} className="bg-white p-6 rounded-lg shadow-md space-y-4">
+            <h2 className="text-lg font-semibold text-gray-700">Sign In</h2>
+            <input
+              className="w-full border p-2 rounded"
+              placeholder="Username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+            />
+            <input
+              type="password"
+              className="w-full border p-2 rounded"
+              placeholder="Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            <button className="w-full bg-red-600 text-white p-2 rounded hover:bg-red-700 transition">
+              Log In
+            </button>
+          </form>
+        ) : (
+          <>
+            {/* Accounts Section */}
+            <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {accounts.map((acc, idx) => (
+                <div key={idx} className="border-l-4 border-red-600 bg-white p-4 rounded-lg shadow-md">
+                  <p className="text-sm text-gray-500">{acc.type}</p>
+                  <p className="text-xl font-bold">{acc.name}</p>
+                  <p className="text-sm text-gray-500 mt-2">Balance</p>
+                  <p className="text-2xl font-semibold">{acc.balance}</p>
+                  <p className="text-sm text-gray-500 mt-2">Bank: BANK OF AMERICA (Demo)</p>
+                </div>
+              ))}
+            </section>
+
+            {/* Recent Transactions */}
+            <section className="bg-white p-4 rounded-lg shadow-md">
+              <h2 className="text-lg font-semibold mb-3">Recent Transactions</h2>
+              <div className="divide-y">
+                {transactions.map((txn, idx) => (
+                  <div key={idx} className="flex justify-between items-center py-2">
+                    <div>
+                      <p className="text-sm font-medium">{txn.payee}</p>
+                      <p className="text-xs text-gray-500">{txn.date}</p>
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <p className="text-sm font-semibold">{txn.amount}</p>
+                      <p className={`text-xs px-2 py-0.5 rounded ${
+                        txn.status === "Completed" ? "bg-green-100 text-green-800" : "bg-amber-100 text-amber-700"
+                      }`}>
+                        {txn.status}
+                      </p>
+                      <button
+                        onClick={() => openReceipt(txn)}
+                        className="text-xs text-blue-600 underline"
+                      >
+                        View
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          </>
+        )}
+      </main>
+
+      {showReceipt && selectedTransaction && (
+        <ReceiptModal transaction={selectedTransaction} onClose={() => setShowReceipt(false)} />
+      )}
+    </div>
+  );
+}
+
+function ReceiptModal({ transaction, onClose }: { transaction: any; onClose: () => void }) {
+  const today = new Date().toLocaleString();
+  return (
+    <div className="fixed inset-0 flex items-center justify-center bg-black/50 z-50">
+      <div className="bg-white p-6 rounded-lg shadow-lg w-[400px]">
+        <h2 className="text-lg font-bold mb-2">Transaction Receipt</h2>
+        <p className="text-sm text-gray-500 mb-4">Generated: {today}</p>
+        <p><strong>Bank:</strong> BANK OF AMERICA (Demo)</p>
+        <p><strong>Account Owner:</strong> ELON</p>
+        <p><strong>Payee:</strong> {transaction.payee}</p>
+        <p><strong>Amount:</strong> {transaction.amount}</p>
+        <p><strong>Status:</strong> {transaction.status}</p>
+        <button
+          onClick={onClose}
+          className="mt-4 bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 transition"
+        >
+          Close
+        </button>
+      </div>
+    </div>
+  );
+}
